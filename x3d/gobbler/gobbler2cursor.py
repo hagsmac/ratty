@@ -59,6 +59,8 @@ band_rows = {band: [gy for gy, b in enumerate(rows) if b == band] for band in BA
 which = {"Gobble.001": ["red"], "Lid": ["orange"]}  # anything else is the head
 for ob in keep:
     bands = which.get(ob.name, ["gold", "orange"])
+    while ob.data.color_attributes:  # X3D Color nodes come in as vertex colours; Bevy would multiply them in
+        ob.data.color_attributes.remove(ob.data.color_attributes[0])
     while ob.data.uv_layers:  # only the palette UVs, so the joined mesh exports one clean map
         ob.data.uv_layers.remove(ob.data.uv_layers[0])
     uv = ob.data.uv_layers.new(name="palette")
@@ -69,12 +71,22 @@ for ob in keep:
             uv.data[li].uv = (u, v)
     ob.data.uv_layers.active = uv
 
-mat = bpy.data.materials.new("gobbler_faceted")  # for the GLB; Ratty's OBJ cursor uses [cursor.model] texture
+# GLB material. Ratty keeps a glTF cursor's own material (it only scales it by `brightness`), whereas
+# its OBJ cursor material adds a flat grey emissive that washes the palette out. So the GLB carries:
+#   - the palette as base colour AND as emission, so every facet glows in its own hue even in shadow;
+#   - doubleSided, so both sides are coloured and lit (the relief is an open shell).
+EMISSION = 0.55  # glow strength: 0 = lighting only, 1 = flat, unlit-looking colour
+mat = bpy.data.materials.new("gobbler_faceted")
 mat.use_nodes = True
+mat.use_backface_culling = False  # -> glTF doubleSided
 bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
 tex.image, tex.interpolation = img, "Closest"
 mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+emit_in = next(i for i in bsdf.inputs if i.name in ("Emission Color", "Emission"))
+mat.node_tree.links.new(tex.outputs["Color"], emit_in)
+bsdf.inputs["Emission Strength"].default_value = EMISSION
+bsdf.inputs["Roughness"].default_value = 0.45
 for ob in keep:
     ob.data.materials.clear()
     ob.data.materials.append(mat)
@@ -86,6 +98,20 @@ bpy.context.view_layer.objects.active = keep[0]
 if len(keep) > 1:
     bpy.ops.object.join()
 bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+# Unit size, centred: Ratty normalizes OBJ cursors itself but uses a GLB's raw coordinates.
+from mathutils import Matrix, Vector
+ob = bpy.context.view_layer.objects.active
+lo = Vector([min(v.co[i] for v in ob.data.vertices) for i in range(3)])
+hi = Vector([max(v.co[i] for v in ob.data.vertices) for i in range(3)])
+ob.data.transform(Matrix.Scale(1.0 / max(hi - lo), 4) @ Matrix.Translation(-(lo + hi) / 2))
+
+# Outward-facing normals and flat shading: each facet catches the light at its own angle.
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.normals_make_consistent(inside=False)
+bpy.ops.object.mode_set(mode="OBJECT")
+bpy.ops.object.shade_flat()
 
 bpy.ops.wm.obj_export(filepath=str(out / "gobbler.obj"), export_selected_objects=True, export_uv=True,
                       export_materials=False, forward_axis="Y", up_axis="Z")  # importer keeps X3D axes; export them unchanged

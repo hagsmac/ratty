@@ -35,9 +35,8 @@ size = 12
 # line_height = 1.0
 
 [cursor.model]
-path = "@GOBBLER_DIR@/gobbler.obj"  # PolyXandria gobbler, from x3d.poc gobbler.x3d
-color = "#ffffff"  # white, so the palette texture shows true
-texture = "@GOBBLER_DIR@/gobbler_palette.png"  # one flat swatch per polygon
+# color/texture apply to OBJ/STL cursors only; the GLB brings its own (palette + glow)
+path = "@GOBBLER_DIR@/gobbler.glb"  # PolyXandria gobbler, from x3d.poc gobbler.x3d. GLB keeps its own glowing, double-sided material
 scale_factor = 7.0
 brightness = 0.9
 x_offset = 0.5
