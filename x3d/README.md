@@ -8,11 +8,13 @@ uses the Ratty Graphics Protocol (escape codes) or Ratty's local control socket 
 | `teapot/` | **Teapot terminal** (orhun/ratty#98): an X3D teapot becomes the terminal *surface*, like the Möbius strip | `./run_demo.sh` |
 | `chaos/` | **razzle**: about 60 s of seeded chaos (7 surfaces, camera sweeps, colour drift, flying gobblers and teapots, glyph rain), then everything is restored | `./run_razzle.sh [seed]` |
 | `gobbler/` | The PolyXandria **gobbler** head as Ratty's cursor instead of the rat, faceted: each polygon a seeded gold, orange or red swatch that also glows, double-sided (`gobbler.glb`) | used by `run_razzle.sh` |
+| `x3dshot/` | **x3dshot**: scenes rendered by **our engine, x3d.wgpu** (shaders, PBR, IBL, ROUTE animation), played in Ratty as Kitty images; one frame = a still, many frames along `--time` = a loop | `./run_x3dshot.sh scene.x3d --frames 24 --span 6` |
 | `poc/` | **x3dcat**: `imgcat` for X3D, so any `.x3d` shows inline as a spinning object | `ratty -e ./demo.sh [file.x3d]` |
 | `docs/` | evaluation report, handoff notes, a macOS ratty-mcp bug write-up, screenshots and state logs | |
 
 ## Needs
 - `ratty` 0.6+ on `PATH` (or `RATTY=/path/to/ratty`). Python 3, standard library only.
+- For x3dshot: `x3d-view` from [x3d.wgpu](https://github.com/hagopjay/x3d.wgpu) (`cargo install --path crates/x3d-render`) on `PATH`, or `X3D_VIEW=/path/to/x3d-view`.
 - Only to *convert* X3D to GLB/OBJ (x3dcat, gobbler): Blender 4.2+ with the
   [x3d-blender-io](https://github.com/hagopjay/x3d-blender-io) add-on enabled (`BLENDER=/path/to/blender`).
   The converted files are checked in, so the demos run without Blender.
