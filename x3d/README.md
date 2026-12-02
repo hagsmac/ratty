@@ -7,7 +7,7 @@ uses the Ratty Graphics Protocol (escape codes) or Ratty's local control socket 
 |---|---|---|
 | `teapot/` | **Teapot terminal** (orhun/ratty#98): an X3D teapot becomes the terminal *surface*, like the Möbius strip | `./run_demo.sh` |
 | `chaos/` | **razzle**: about 60 s of seeded chaos (7 surfaces, camera sweeps, colour drift, flying gobblers and teapots, glyph rain), then everything is restored | `./run_razzle.sh [seed]` |
-| `gobbler/` | The PolyXandria **gobbler** head as Ratty's cursor instead of the rat | used by `run_razzle.sh` |
+| `gobbler/` | The PolyXandria **gobbler** head as Ratty's cursor instead of the rat, faceted: each polygon a seeded gold, orange or red swatch (`gobbler_palette.png`) | used by `run_razzle.sh` |
 | `poc/` | **x3dcat**: `imgcat` for X3D, so any `.x3d` shows inline as a spinning object | `ratty -e ./demo.sh [file.x3d]` |
 | `docs/` | evaluation report, handoff notes, a macOS ratty-mcp bug write-up, screenshots and state logs | |
 

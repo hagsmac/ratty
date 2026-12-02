@@ -114,8 +114,10 @@ class Show:
             row = int(self.rows / 2 + math.sin(a) * rad * self.rows)
             col = int(self.cols / 2 + math.cos(a) * rad * 2 * self.cols / 2)
             size = 8 if name == "gobbler" else 6
-            apc(f"p;id={oid};row={row};col={col};w={size};h={size // 2};animate=1;"
-                f"color={'%02x%02x%02x' % tuple(hsv((ph / math.tau + t * 0.05) % 1, 0.5, 1.0))};depth={self.rng.uniform(5, 60):.1f}")
+            tint = "" if name == "gobbler" else \
+                f"color={'%02x%02x%02x' % tuple(hsv((ph / math.tau + t * 0.05) % 1, 0.5, 1.0))};"  # gobblers keep their facets
+            apc(f"p;id={oid};row={row};col={col};w={size};h={size // 2};animate=1;{tint}"
+                f"depth={self.rng.uniform(5, 60):.1f}")
 
     def move_objects(self, t):
         for oid, ph, sp, rad, _ in self.objects:

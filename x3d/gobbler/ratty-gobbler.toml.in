@@ -35,9 +35,9 @@ size = 12
 # line_height = 1.0
 
 [cursor.model]
-path = "@GOBBLER_OBJ@"  # PolyXandria gobbler, from x3d.poc gobbler.x3d
-color = "#e8b84a"
-# texture = "texture.png"
+path = "@GOBBLER_DIR@/gobbler.obj"  # PolyXandria gobbler, from x3d.poc gobbler.x3d
+color = "#ffffff"  # white, so the palette texture shows true
+texture = "@GOBBLER_DIR@/gobbler_palette.png"  # one flat swatch per polygon
 scale_factor = 7.0
 brightness = 0.9
 x_offset = 0.5
